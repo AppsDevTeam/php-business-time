@@ -5,6 +5,7 @@ namespace BusinessTime;
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
 use DateInterval;
+use Time\Duration;
 
 /**
  * Add real unit access methods to the date interval class.
@@ -91,16 +92,24 @@ class Interval extends CarbonInterval
     /**
      * Normalise instance creation to seconds.
      *
-     * @param DateInterval $dateInterval
-     * @param bool         $trimMicroseconds
+     * Carbon >= 3.15 widened the parent signature to DateInterval|Duration;
+     * the union type keeps the override compatible with older Carbon too.
+     *
+     * @param DateInterval|Duration $interval
+     * @param array                 $skip
+     * @param bool                  $skipCopy
      *
      * @return static
      */
     public static function instance(
-		DateInterval $interval,
-		array $skip = [],
-		bool $skipCopy = false
+        DateInterval|Duration $interval,
+        array $skip = [],
+        bool $skipCopy = false
     ): static {
+        if (!$interval instanceof DateInterval) {
+            $interval = CarbonInterval::instance($interval);
+        }
+
         return self::seconds(
             self::intervalToSeconds($interval, true)
         );
